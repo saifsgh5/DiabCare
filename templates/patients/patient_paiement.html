@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Paiement par carte — DiabCare{% endblock %}
+{% block body_class %}app--patient{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <span class="page-hero-badge">Paiement</span>
+    <h1>Régler la consultation par carte</h1>
+    <p class="lead">
+        Saisissez les coordonnées de votre carte bancaire. La secrétaire validera l'encaissement à l'accueil.
+    </p>
+</div>
+
+<div class="card max-w-md">
+    <h2>Détail à régler</h2>
+    <table class="data" style="margin-bottom: 1rem;">
+        <tbody>
+            <tr>
+                <th style="text-align:left;">Patient</th>
+                <td>{{ paiement.patient.get_full_name }}</td>
+            </tr>
+            <tr>
+                <th style="text-align:left;">Date de consultation</th>
+                <td>
+                    {% if ordonnance.rendez_vous and ordonnance.rendez_vous.date_confirmee %}
+                        {{ ordonnance.rendez_vous.date_confirmee|date:"d/m/Y H:i" }}
+                    {% else %}
+                        {{ ordonnance.date_emission|date:"d/m/Y" }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th style="text-align:left;">Ordonnance</th>
+                <td>
+                    DIA-{{ ordonnance.date_emission|date:"Y" }}-{{ ordonnance.id|stringformat:"05d" }}
+                    · <a href="{% url 'patients:patient_ordonnance_view' ordonnance.pk %}">Voir</a>
+                </td>
+            </tr>
+            <tr>
+                <th style="text-align:left;">Statut</th>
+                <td>
+                    {% if paiement.statut == 'en_attente' %}
+                        <span class="status-pill status-pill--wait">En attente</span>
+                    {% elif paiement.statut == 'declare' %}
+                        <span class="status-pill status-pill--wait">Déclaré — en attente d'encaissement</span>
+                    {% elif paiement.statut == 'recu' %}
+                        <span class="status-text status-text--ok">Payé</span>
+                    {% else %}
+                        {{ paiement.get_statut_display }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th style="text-align:left;">Montant à régler</th>
+                <td><strong style="font-size:1.1rem;">{{ paiement.montant }} TND</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if paiement.statut == 'declare' and paiement.carte_numero_masque %}
+        <div class="msg msg-info" style="margin-bottom: 1rem;">
+            Carte déjà enregistrée : <strong>{{ paiement.carte_numero_masque }}</strong>
+            (titulaire : {{ paiement.carte_titulaire }}, exp. {{ paiement.carte_expiration }}).
+            Vous pouvez la remplacer en saisissant une nouvelle carte ci-dessous.
+        </div>
+    {% endif %}
+
+    <h2>Carte bancaire</h2>
+
+    <div class="cb-card" aria-hidden="true">
+        <div class="cb-card-chip"></div>
+        <div class="cb-card-number" id="cb-preview-number">•••• •••• •••• ••••</div>
+        <div class="cb-card-row">
+            <div>
+                <span class="cb-card-label">Titulaire</span>
+                <div class="cb-card-value" id="cb-preview-name">—</div>
+            </div>
+            <div>
+                <span class="cb-card-label">Exp.</span>
+                <div class="cb-card-value" id="cb-preview-exp">MM/AA</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" class="form-stack" autocomplete="on" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}<p class="form-error">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+        {% endfor %}
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">
+                Payer {{ paiement.montant }} TND
+            </button>
+            <a href="{% url 'patients:patient_dashboard' %}" class="btn btn-ghost">Annuler</a>
+        </div>
+    </form>
+
+    <p class="small muted" style="margin-top: 1rem;">
+        🔒 Paiement sécurisé en environnement de démonstration. La secrétaire confirme l'encaissement à l'accueil.
+        Le CVV n'est pas conservé.
+    </p>
+</div>
+
+<style>
+.cb-card {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #38bdf8 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 1.25rem 1.25rem 1rem;
+    box-shadow: 0 10px 25px rgba(30,58,138,0.2);
+    margin-bottom: 1.25rem;
+    max-width: 360px;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.cb-card-chip {
+    width: 38px;
+    height: 28px;
+    background: linear-gradient(135deg, #fde68a, #d97706);
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    opacity: 0.9;
+}
+.cb-card-number {
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+.cb-card-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.cb-card-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    opacity: 0.7;
+    letter-spacing: 1px;
+    display: block;
+}
+.cb-card-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+</style>
+
+<script>
+(function() {
+    const num = document.getElementById('id_carte_numero');
+    const exp = document.getElementById('id_carte_expiration');
+    const name = document.getElementById('id_carte_titulaire');
+    const pNum = document.getElementById('cb-preview-number');
+    const pExp = document.getElementById('cb-preview-exp');
+    const pName = document.getElementById('cb-preview-name');
+
+    function formatNumber(v) {
+        const digits = v.replace(/\D/g, '').slice(0, 19);
+        return digits.replace(/(.{4})/g, '$1 ').trim();
+    }
+    function formatExp(v) {
+        let d = v.replace(/\D/g, '').slice(0, 4);
+        if (d.length >= 3) d = d.slice(0, 2) + '/' + d.slice(2);
+        return d;
+    }
+    if (num) {
+        num.addEventListener('input', e => {
+            const cursor = e.target.selectionStart;
+            e.target.value = formatNumber(e.target.value);
+            pNum.textContent = e.target.value || '•••• •••• •••• ••••';
+            try { e.target.setSelectionRange(cursor + 1, cursor + 1); } catch(_) {}
+        });
+    }
+    if (exp) {
+        exp.addEventListener('input', e => {
+            e.target.value = formatExp(e.target.value);
+            pExp.textContent = e.target.value || 'MM/AA';
+        });
+    }
+    if (name) {
+        name.addEventListener('input', e => {
+            pName.textContent = e.target.value || '—';
+        });
+    }
+})();
+</script>
+{% endblock %}

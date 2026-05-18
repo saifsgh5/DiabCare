@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Demande de rendez-vous — DiabCare{% endblock %}
+{% block body_class %}app--patient{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <span class="page-hero-badge">Rendez-vous</span>
+    <h1>Nouvelle demande</h1>
+    <p class="lead">Indiquez la date et le motif souhaités. La secrétaire vous confirmera le créneau.</p>
+</div>
+<div class="card max-w-md mx-auto">
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <p>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </p>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+            <a class="btn btn-ghost" href="{% url 'patients:patient_dashboard' %}">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

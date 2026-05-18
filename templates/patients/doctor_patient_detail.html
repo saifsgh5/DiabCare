@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dossier — {{ patient.get_full_name }}{% endblock %}
+{% block body_class %}app--doctor{% endblock %}
+{% block content %}
+<div class="doc-shell">
+    <a href="{% url 'patients:doctor_patients' %}" class="doc-back-link">← Retour à la liste</a>
+
+    <section class="doc-hero doc-hero--compact">
+        <span class="doc-hero-badge">Dossier patient</span>
+        <h1>{{ patient.get_full_name }}</h1>
+        <p>
+            {{ patient.email }} · {{ patient.telephone }}
+            {% if patient.type_diabete %} · {{ patient.get_type_diabete_display }}{% endif %}
+        </p>
+    </section>
+
+    <section class="doc-panel">
+        <header class="doc-panel-head">
+            <h2>Historique des analyses</h2>
+            <span class="doc-panel-count">{{ analyses|length }}</span>
+        </header>
+        <div class="table-wrap">
+            <table class="data data--doc">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Glycémie à jeun</th>
+                        <th>HbA1c</th>
+                        <th>Rendez-vous</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for a in analyses %}
+                    <tr>
+                        <td>{{ a.date_analyse|date:"d/m/Y" }}</td>
+                        <td>{% if a.glycemie_a_jeun %}{{ a.glycemie_a_jeun }} g/L{% else %}—{% endif %}</td>
+                        <td>{% if a.hba1c %}{{ a.hba1c }} %{% else %}—{% endif %}</td>
+                        <td>
+                            {% if a.rendez_vous %}
+                                {{ a.rendez_vous.date_souhaitee|date:"d/m/Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="muted">Aucune analyse enregistrée pour ce patient.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="doc-panel doc-panel--rx">
+        <header class="doc-panel-head">
+            <h2>Ordonnances</h2>
+            <span class="doc-panel-count">{{ ordonnances|length }}</span>
+        </header>
+        <div class="table-wrap">
+            <table class="data data--doc">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Médecin</th>
+                        <th>Médicaments</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for o in ordonnances %}
+                    <tr>
+                        <td>{{ o.date_emission|date:"d/m/Y" }}</td>
+                        <td>{% if o.medecin %}{{ o.medecin.get_full_name }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if o.medicaments %}
+                                {{ o.medicaments|truncatewords:12 }}
+                            {% else %}
+                                {{ o.contenu|truncatewords:12 }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if o.est_active %}
+                                <span class="status-text status-text--ok">Active</span>
+                            {% else %}
+                                <span class="muted">Archivée</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="muted">Aucune ordonnance pour ce patient.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if rdvs %}
+    <section class="doc-panel">
+        <header class="doc-panel-head">
+            <h2>Rendez-vous</h2>
+            <span class="doc-panel-count">{{ rdvs|length }}</span>
+        </header>
+        <div class="table-wrap">
+            <table class="data data--doc">
+                <thead>
+                    <tr>
+                        <th>Date souhaitée</th>
+                        <th>Motif</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in rdvs %}
+                    <tr>
+                        <td>{{ r.date_souhaitee|date:"d/m/Y" }} · {{ r.heure_souhaitee|time:"H:i" }}</td>
+                        <td>{{ r.get_motif_display }}</td>
+                        <td>{{ r.get_statut_display }}</td>
+                        <td>
+                            {% if r.statut == 'accepte' %}
+                                <a href="{% url 'patients:doctor_rdv_detail' r.pk %}" class="btn btn-primary btn-sm doc-btn-action">Consulter</a>
+                            {% else %}
+                                <span class="muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

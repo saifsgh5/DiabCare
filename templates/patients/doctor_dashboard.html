@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Espace médecin — DiabCare{% endblock %}
+{% block body_class %}app--doctor{% endblock %}
+{% block content %}
+<div class="doc-shell">
+    <section class="doc-hero">
+        <span class="doc-hero-badge">Médecin</span>
+        <h1>Bonjour, Dr. {{ user.nom }}</h1>
+        <p>Consultez les analyses transmises et délivrez les ordonnances en ligne.
+            <a href="{% url 'patients:doctor_patients' %}" class="doc-hero-link">Voir tous les patients →</a>
+        </p>
+    </section>
+
+    <div class="doc-kpi-grid">
+        <div class="doc-kpi">
+            <span class="doc-kpi-value">{{ doc_count_total }}</span>
+            <span class="doc-kpi-label">Consultations</span>
+        </div>
+        <div class="doc-kpi doc-kpi--warn">
+            <span class="doc-kpi-value">{{ doc_count_pending_rx }}</span>
+            <span class="doc-kpi-label">Ordonnances à rédiger</span>
+        </div>
+        <div class="doc-kpi doc-kpi--ok">
+            <span class="doc-kpi-value">{{ doc_count_analyses_ok }}</span>
+            <span class="doc-kpi-label">Analyses reçues</span>
+        </div>
+        <div class="doc-kpi doc-kpi--done">
+            <span class="doc-kpi-value">{{ doc_count_rx_done }}</span>
+            <span class="doc-kpi-label">Ordonnances envoyées</span>
+        </div>
+    </div>
+
+    {% include "patients/includes/doctor_consultations_table.html" with rdvs=rdvs detail_url_name="patients:doctor_rdv_detail" %}
+</div>
+{% endblock %}

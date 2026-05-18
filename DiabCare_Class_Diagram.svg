@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600">
+  <defs>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+      <path d="M2,2 L12,7 L2,12 Z" fill="#263238"/>
+    </marker>
+    <marker id="inherit" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto">
+      <path d="M2,9 L16,2 L16,16 Z" fill="#ffffff" stroke="#263238" stroke-width="2"/>
+    </marker>
+    <style>
+      .bg { fill: #f7fafc; }
+      .title { font: 800 54px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 28px Arial, sans-serif; fill: #475569; }
+      .classBox { fill: #ffffff; stroke: #1e293b; stroke-width: 3; rx: 18; filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.14)); }
+      .head { fill: #0f766e; rx: 18; }
+      .headBlue { fill: #2563eb; rx: 18; }
+      .headPurple { fill: #4f46e5; rx: 18; }
+      .headDark { fill: #0f172a; rx: 18; }
+      .className { font: 800 31px Arial, sans-serif; fill: #ffffff; }
+      .section { font: 800 23px Arial, sans-serif; fill: #0f172a; }
+      .attr { font: 22px Arial, sans-serif; fill: #1e293b; }
+      .method { font: italic 22px Arial, sans-serif; fill: #334155; }
+      .relation { stroke: #263238; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .inheritLine { stroke: #263238; stroke-width: 3; fill: none; marker-end: url(#inherit); }
+      .label { font: 21px Arial, sans-serif; fill: #0f172a; font-weight: 700; paint-order: stroke; stroke: #f7fafc; stroke-width: 6; }
+      .note { fill: #ecfeff; stroke: #0891b2; stroke-width: 2; rx: 16; }
+      .noteText { font: 24px Arial, sans-serif; fill: #164e63; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="2400" height="1600"/>
+  <text class="title" x="1200" y="80" text-anchor="middle">Diagramme de Classe - DiabCare</text>
+  <text class="subtitle" x="1200" y="122" text-anchor="middle">Gestion patient, rendez-vous, analyses, ordonnances et demandes CNAM</text>
+
+  <!-- Utilisateur -->
+  <g id="Utilisateur">
+    <rect class="classBox" x="790" y="180" width="820" height="290"/>
+    <rect class="headDark" x="790" y="180" width="820" height="62"/>
+    <text class="className" x="1200" y="222" text-anchor="middle">Utilisateur</text>
+    <text class="section" x="820" y="282">Attributs</text>
+    <text class="attr" x="820" y="318">+ id : int</text>
+    <text class="attr" x="820" y="350">+ email : string</text>
+    <text class="attr" x="820" y="382">+ nom, prenom, telephone : string</text>
+    <text class="attr" x="820" y="414">+ adresse, dateNaissance, sexe : string/date</text>
+    <text class="attr" x="1220" y="318">+ role : patient | secretaire | medecin</text>
+    <text class="attr" x="1220" y="350">+ isActive : bool</text>
+    <text class="section" x="1220" y="394">Méthodes</text>
+    <text class="method" x="1220" y="430">+ seConnecter()</text>
+    <text class="method" x="1440" y="430">+ seDeconnecter()</text>
+  </g>
+
+  <!-- Roles -->
+  <g id="Patient">
+    <rect class="classBox" x="120" y="560" width="540" height="300"/>
+    <rect class="head" x="120" y="560" width="540" height="62"/>
+    <text class="className" x="390" y="602" text-anchor="middle">Patient</text>
+    <text class="section" x="150" y="662">Attributs</text>
+    <text class="attr" x="150" y="698">+ typeDiabete : string</text>
+    <text class="section" x="150" y="746">Actions</text>
+    <text class="method" x="150" y="782">+ prendreRendezVous()</text>
+    <text class="method" x="150" y="814">+ deposerAnalyses()</text>
+    <text class="method" x="150" y="846">+ consulterOrdonnances()</text>
+  </g>
+
+  <g id="Secretaire">
+    <rect class="classBox" x="930" y="560" width="540" height="300"/>
+    <rect class="headBlue" x="930" y="560" width="540" height="62"/>
+    <text class="className" x="1200" y="602" text-anchor="middle">Secretaire</text>
+    <text class="section" x="960" y="662">Actions</text>
+    <text class="method" x="960" y="698">+ gererRendezVous()</text>
+    <text class="method" x="960" y="730">+ accepterRendezVous()</text>
+    <text class="method" x="960" y="762">+ refuserRendezVous()</text>
+    <text class="method" x="960" y="794">+ traiterDemandeCNAM()</text>
+    <text class="method" x="960" y="826">+ consulterListePatients()</text>
+  </g>
+
+  <g id="Medecin">
+    <rect class="classBox" x="1740" y="560" width="540" height="300"/>
+    <rect class="headPurple" x="1740" y="560" width="540" height="62"/>
+    <text class="className" x="2010" y="602" text-anchor="middle">Medecin</text>
+    <text class="section" x="1770" y="662">Actions</text>
+    <text class="method" x="1770" y="698">+ consulterAnalyses()</text>
+    <text class="method" x="1770" y="730">+ consulterDossierPatient()</text>
+    <text class="method" x="1770" y="762">+ creerOrdonnance()</text>
+    <text class="method" x="1770" y="794">+ envoyerOrdonnance()</text>
+  </g>
+
+  <!-- Inheritance -->
+  <path class="inheritLine" d="M390,560 C520,450 760,380 790,340"/>
+  <path class="inheritLine" d="M1200,560 L1200,470"/>
+  <path class="inheritLine" d="M2010,560 C1880,450 1640,380 1610,340"/>
+
+  <!-- Domain classes -->
+  <g id="RendezVous">
+    <rect class="classBox" x="100" y="1030" width="530" height="360"/>
+    <rect class="head" x="100" y="1030" width="530" height="62"/>
+    <text class="className" x="365" y="1072" text-anchor="middle">RendezVous</text>
+    <text class="section" x="130" y="1132">Attributs</text>
+    <text class="attr" x="130" y="1168">+ dateSouhaitee : date</text>
+    <text class="attr" x="130" y="1200">+ heureSouhaitee : time</text>
+    <text class="attr" x="130" y="1232">+ dateConfirmee : datetime</text>
+    <text class="attr" x="130" y="1264">+ motif, description : string</text>
+    <text class="attr" x="130" y="1296">+ statut : en_attente | accepte | refuse | termine</text>
+    <text class="section" x="130" y="1340">Méthode</text>
+    <text class="method" x="130" y="1374">+ analysesRemplies()</text>
+  </g>
+
+  <g id="ResultatAnalyse">
+    <rect class="classBox" x="705" y="1000" width="560" height="440"/>
+    <rect class="head" x="705" y="1000" width="560" height="62"/>
+    <text class="className" x="985" y="1042" text-anchor="middle">ResultatAnalyse</text>
+    <text class="section" x="735" y="1102">Attributs</text>
+    <text class="attr" x="735" y="1138">+ dateAnalyse, dateSoumission</text>
+    <text class="attr" x="735" y="1170">+ glycemieAJeun, postPrandiale</text>
+    <text class="attr" x="735" y="1202">+ hba1c, cholesterolTotal</text>
+    <text class="attr" x="735" y="1234">+ hdl, ldl, triglycerides</text>
+    <text class="attr" x="735" y="1266">+ creatinine, microalbuminurie</text>
+    <text class="attr" x="735" y="1298">+ tensionSystolique, tensionDiastolique</text>
+    <text class="attr" x="735" y="1330">+ poids, fichierAnalyse</text>
+    <text class="attr" x="735" y="1362">+ notes, luParMedecin</text>
+  </g>
+
+  <g id="Ordonnance">
+    <rect class="classBox" x="1340" y="1030" width="500" height="360"/>
+    <rect class="headPurple" x="1340" y="1030" width="500" height="62"/>
+    <text class="className" x="1590" y="1072" text-anchor="middle">Ordonnance</text>
+    <text class="section" x="1370" y="1132">Attributs</text>
+    <text class="attr" x="1370" y="1168">+ dateEmission : date</text>
+    <text class="attr" x="1370" y="1200">+ dateExpiration : date</text>
+    <text class="attr" x="1370" y="1232">+ contenu : string</text>
+    <text class="attr" x="1370" y="1264">+ medicaments : string</text>
+    <text class="attr" x="1370" y="1296">+ instructions : string</text>
+    <text class="attr" x="1370" y="1328">+ fichierPdf, estActive</text>
+    <text class="method" x="1370" y="1374">+ isExpiree()</text>
+  </g>
+
+  <g id="DemandeCNAM">
+    <rect class="classBox" x="1900" y="990" width="420" height="480"/>
+    <rect class="headBlue" x="1900" y="990" width="420" height="62"/>
+    <text class="className" x="2110" y="1032" text-anchor="middle">DemandeCNAM</text>
+    <text class="section" x="1930" y="1092">Attributs</text>
+    <text class="attr" x="1930" y="1128">+ statut : en_attente | envoye</text>
+    <text class="attr" x="1930" y="1160">+ typeSoins, motif</text>
+    <text class="attr" x="1930" y="1192">+ numCartePatient</text>
+    <text class="attr" x="1930" y="1224">+ numAssure</text>
+    <text class="attr" x="1930" y="1256">+ numCarteCNAM</text>
+    <text class="attr" x="1930" y="1288">+ codeOrganisme</text>
+    <text class="attr" x="1930" y="1320">+ medecinPrescripteur</text>
+    <text class="attr" x="1930" y="1352">+ diagnostic, actesSoins</text>
+    <text class="attr" x="1930" y="1384">+ montantTotal, tauxRemboursement</text>
+    <text class="method" x="1930" y="1430">+ peutImprimer()</text>
+  </g>
+
+  <!-- Associations -->
+  <path class="relation" d="M330,860 L345,1030"/>
+  <text class="label" x="150" y="955">1 patient demande 0..* RDV</text>
+
+  <path class="relation" d="M470,860 C600,940 760,980 850,1000"/>
+  <text class="label" x="575" y="930">dépose 0..* analyses</text>
+
+  <path class="relation" d="M365,1030 C520,940 780,920 985,1000"/>
+  <text class="label" x="560" y="985">1 RDV contient 0..1 analyse</text>
+
+  <path class="relation" d="M2010,860 C1910,955 1760,1015 1645,1030"/>
+  <text class="label" x="1780" y="965">rédige</text>
+
+  <path class="relation" d="M620,760 C900,900 1200,1010 1470,1030"/>
+  <text class="label" x="910" y="945">patient reçoit ordonnances</text>
+
+  <path class="relation" d="M630,1210 L1340,1210"/>
+  <text class="label" x="830" y="1180">1 RDV génère 0..1 ordonnance</text>
+
+  <path class="relation" d="M660,710 L930,710"/>
+  <text class="label" x="690" y="690">secrétaire gère RDV</text>
+
+  <path class="relation" d="M1470,760 C1650,880 1810,990 1900,1110"/>
+  <text class="label" x="1580" y="920">traite / envoie</text>
+
+  <path class="relation" d="M630,810 C1040,1030 1580,1200 1900,1220"/>
+  <text class="label" x="1060" y="1140">patient crée demande CNAM</text>
+
+  <path class="relation" d="M1800,860 C1600,920 1220,960 1040,1000"/>
+  <text class="label" x="1350" y="945">consulte analyses</text>
+
+  <!-- Note -->
+  <rect class="note" x="120" y="1450" width="2160" height="90"/>
+  <text class="noteText" x="150" y="1490">Remarque : dans le code Django, Patient, Secretaire et Medecin sont des rôles de la même classe User.</text>
+  <text class="noteText" x="150" y="1525">Le diagramme les sépare pour rendre les responsabilités plus claires dans le rapport.</text>
+</svg>

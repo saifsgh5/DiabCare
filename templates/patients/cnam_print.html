@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Feuille CNAM — {{ patient.get_full_name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width: 820px">
+    <div class="rx-toolbar no-print">
+        <a href="{% url 'patients:patient_cnam' %}" class="back-link">← Retour CNAM</a>
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Imprimer / PDF</button>
+    </div>
+
+    <div class="cnam-page">
+        <div class="cnam-header">
+            <div class="cnam-header-left">
+                <div class="cnam-logo">CNAM</div>
+                <div>
+                    <div class="cnam-title">Caisse Nationale d'Assurance Maladie</div>
+                    <div class="cnam-subtitle">Feuille de soins / Demande de remboursement</div>
+                </div>
+            </div>
+            <div class="cnam-header-right">
+                <div><strong>Réf. dossier :</strong> CNAM-{{ demande.date_demande|date:"Y" }}-{{ demande.id|stringformat:"05d" }}</div>
+                <div>{% language 'fr' %}Tunis, le {{ demande.date_envoi|date:"j F Y" }}{% endlanguage %}</div>
+            </div>
+        </div>
+
+        <div class="cnam-section">
+            <h3>Établissement de soins</h3>
+            <p><strong>{{ cabinet_nom }}</strong><br>{{ cabinet_adresse }}<br>Tél : {{ cabinet_tel }}</p>
+        </div>
+
+        <div class="cnam-grid">
+            <div class="cnam-box">
+                <span class="cnam-label">Assuré</span>
+                <span class="cnam-value">{{ patient.get_full_name }}</span>
+            </div>
+            <div class="cnam-box">
+                <span class="cnam-label">Date de naissance</span>
+                <span class="cnam-value">{% if patient.date_naissance %}{{ patient.date_naissance|date:"d/m/Y" }}{% else %}—{% endif %}</span>
+            </div>
+            <div class="cnam-box">
+                <span class="cnam-label">N° assuré</span>
+                <span class="cnam-value">{{ demande.num_assure|default:"—" }}</span>
+            </div>
+            <div class="cnam-box">
+                <span class="cnam-label">N° carte CNAM</span>
+                <span class="cnam-value">{{ demande.num_carte_cnam|default:"—" }}</span>
+            </div>
+            <div class="cnam-box">
+                <span class="cnam-label">Code organisme</span>
+                <span class="cnam-value">{{ demande.code_organisme|default:"—" }}</span>
+            </div>
+            <div class="cnam-box">
+                <span class="cnam-label">Téléphone</span>
+                <span class="cnam-value">{{ patient.telephone }}</span>
+            </div>
+        </div>
+
+        <div class="cnam-section">
+            <h3>Prise en charge</h3>
+            <table class="cnam-table">
+                <tr><th>Type de soins</th><td>{{ demande.get_type_soins_display }}</td></tr>
+                <tr><th>Médecin prescripteur</th><td>{{ demande.medecin_prescripteur|default:"—" }}</td></tr>
+                <tr><th>Diagnostic</th><td>{{ demande.diagnostic|default:"—" }}</td></tr>
+                <tr><th>Date des soins</th><td>{% if demande.date_soins %}{{ demande.date_soins|date:"d/m/Y" }}{% else %}—{% endif %}</td></tr>
+                <tr><th>Motif patient</th><td>{{ demande.motif }}</td></tr>
+            </table>
+        </div>
+
+        {% if demande.actes_soins %}
+        <div class="cnam-section">
+            <h3>Actes / soins</h3>
+            <pre class="cnam-pre">{{ demande.actes_soins }}</pre>
+        </div>
+        {% endif %}
+
+        <div class="cnam-grid cnam-grid--amounts">
+            <div class="cnam-box cnam-box--highlight">
+                <span class="cnam-label">Montant total</span>
+                <span class="cnam-value">{% if demande.montant_total %}{{ demande.montant_total }} TND{% else %}—{% endif %}</span>
+            </div>
+            <div class="cnam-box cnam-box--highlight">
+                <span class="cnam-label">Taux remboursement</span>
+                <span class="cnam-value">{% if demande.taux_remboursement %}{{ demande.taux_remboursement }} %{% else %}—{% endif %}</span>
+            </div>
+        </div>
+
+        {% if demande.observations %}
+        <div class="cnam-section">
+            <h3>Observations</h3>
+            <p>{{ demande.observations }}</p>
+        </div>
+        {% endif %}
+
+        <div class="cnam-signatures">
+            <div>
+                <span class="cnam-label">Cachet établissement</span>
+                <div class="cnam-sign-line"></div>
+            </div>
+            <div>
+                <span class="cnam-label">Signature assuré</span>
+                <div class="cnam-sign-line"></div>
+            </div>
+        </div>
+
+        <p class="cnam-footer-note">Document généré par DiabCare — à présenter à la CNAM. Usage administratif.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "batisteo.vscode-django",
+    "charliermarsh.ruff",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-sqlite",
+    "editorconfig.editorconfig",
+    "formulahendry.auto-rename-tag",
+    "mrorzinek.vscode-djlint"
+  ]
+}

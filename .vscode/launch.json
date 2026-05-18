@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Django: runserver",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "127.0.0.1:8000", "--noreload"],
+      "django": true,
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoStartBrowser": true,
+      "serverReadyAction": {
+        "pattern": "Starting development server at .+",
+        "uriFormat": "http://127.0.0.1:8000/patients/login/",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Django: migrate",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["migrate"],
+      "django": true,
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

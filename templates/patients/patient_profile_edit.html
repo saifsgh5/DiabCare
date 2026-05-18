@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Mon profil — DiabCare{% endblock %}
+{% block body_class %}app--patient{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <span class="page-hero-badge">Profil</span>
+  <h1>Mon profil</h1>
+  <p class="lead">Modifiez vos informations personnelles. Elles seront utilisées pour votre suivi et vos rendez-vous.</p>
+</div>
+
+<div class="card max-w-md mx-auto">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="field-wrap">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+          {% if field.help_text %}<div class="muted small">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Enregistrer</button>
+      <a class="btn btn-ghost" href="{% url 'patients:patient_dashboard' %}">Retour</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+

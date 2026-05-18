@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Connexion — DiabCare{% endblock %}
+{% block content %}
+<div class="auth-layout">
+    <aside class="auth-aside">
+        <h2>Votre suivi diabète, en toute simplicité</h2>
+        <p>Patients, secrétaires et médecins : connectez-vous à votre espace pour gérer rendez-vous, analyses et ordonnances.</p>
+    </aside>
+    <div class="auth-panel">
+        <h2>Connexion</h2>
+        <form method="post" action="" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <p>
+                <label for="id_username">Adresse e-mail</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </p>
+            <p>
+                <label for="id_password">Mot de passe</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

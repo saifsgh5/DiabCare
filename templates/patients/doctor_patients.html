@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Patients — Médecin{% endblock %}
+{% block body_class %}app--doctor{% endblock %}
+{% block content %}
+<div class="doc-shell">
+    <section class="doc-hero doc-hero--compact">
+        <span class="doc-hero-badge">Patients</span>
+        <h1>Liste des patients</h1>
+        <p>Consultez le dossier médical de chaque patient : analyses et ordonnances.</p>
+    </section>
+
+    <section class="doc-panel">
+        <header class="doc-panel-head">
+            <h2>{{ patients|length }} patient{{ patients|length|pluralize }}</h2>
+        </header>
+        <div class="table-wrap">
+            <table class="data data--doc">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Type diabète</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in patients %}
+                    <tr>
+                        <td><strong>{{ p.get_full_name }}</strong></td>
+                        <td>{{ p.email }}</td>
+                        <td>{{ p.telephone }}</td>
+                        <td>{{ p.get_type_diabete_display }}</td>
+                        <td>
+                            <a href="{% url 'patients:doctor_patient_detail' p.pk %}" class="btn btn-primary btn-sm doc-btn-action">Voir le dossier</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="muted">Aucun patient inscrit.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

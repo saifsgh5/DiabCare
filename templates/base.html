@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DiabCare{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="app {% block body_class %}{% endblock %}">
+<div class="app-bg" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="{% url 'patients:dashboard' %}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="12" fill="url(#dcBrandGrad)"/>
+                    <path d="M20 11v18M11 20h18" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="dcBrandGrad" x1="8" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#0d9488"/>
+                            <stop offset="1" stop-color="#0369a1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">DiabCare</span>
+                <span class="brand-tagline">Suivi diabète</span>
+            </span>
+        </a>
+        <nav class="nav" aria-label="Principale">
+            {% if user.is_authenticated %}
+                <div class="nav-links">
+                    {% if user.role == 'patient' %}
+                        <a href="{% url 'patients:patient_dashboard' %}" class="nav-pill">Mon espace</a>
+                        <a href="{% url 'patients:patient_cnam' %}" class="nav-pill nav-pill--cnam">CNAM</a>
+                        <a href="{% url 'patients:patient_rdv_create' %}" class="nav-pill">Prendre RDV</a>
+                    {% elif user.role == 'secretary' %}
+                        <a href="{% url 'patients:secretary_dashboard' %}" class="nav-pill">Accueil</a>
+                        <a href="{% url 'patients:secretary_rdv_pending' %}" class="nav-pill">RDV attente</a>
+                        <a href="{% url 'patients:secretary_cnam_list' %}" class="nav-pill">CNAM</a>
+                        <a href="{% url 'patients:secretary_rdv_history' %}" class="nav-pill nav-pill--outline">Historique</a>
+                        <a href="{% url 'patients:secretary_patients' %}" class="nav-pill nav-pill--outline">Patients</a>
+                    {% elif user.role == 'doctor' %}
+                        <a href="{% url 'patients:doctor_dashboard' %}" class="nav-pill doc-nav-pill">Consultations</a>
+                        <a href="{% url 'patients:doctor_patients' %}" class="nav-pill nav-pill--outline doc-nav-pill-outline">Patients</a>
+                    {% endif %}
+                </div>
+                <div class="user-chip{% if user.role == 'patient' %} user-chip--role-only{% endif %}">
+                    <span class="user-chip-name">{{ user.get_full_name }}</span>
+                    <span class="user-chip-role">{{ user.get_role_display }}</span>
+                </div>
+                <a href="{% url 'patients:logout' %}" class="nav-out">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'patients:login' %}" class="nav-pill nav-pill--outline">Connexion</a>
+                <a href="{% url 'patients:register' %}" class="nav-pill">Patient</a>
+                <a href="{% url 'patients:register_doctor' %}" class="nav-pill doc-nav-pill">Médecin</a>
+                <a href="{% url 'patients:register_secretary' %}" class="nav-pill nav-pill--outline">Secrétaire</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<main class="wrap main">
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="msg msg-{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+{% block footer %}
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <div class="footer-brand">
+            <strong>DiabCare</strong>
+            <p class="muted small">Rendez-vous, analyses et ordonnances sécurisés pour le suivi du diabète.</p>
+        </div>
+        <p class="footer-note muted small">Usage démonstration — ne remplace pas un avis médical d’urgence.</p>
+    </div>
+</footer>
+{% endblock %}
+</body>
+</html>

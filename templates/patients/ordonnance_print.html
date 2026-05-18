@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Ordonnance — {{ patient.get_full_name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width: 780px">
+  <!-- Toolbar -->
+  <div class="rx-toolbar no-print">
+    <a href="{% url 'patients:patient_dashboard' %}" class="back-link"
+      >← Retour</a
+    >
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      {% with ordonnance.paiement as paiement %}
+        {% if paiement and paiement.statut != 'recu' %}
+          <a href="{% url 'patients:patient_paiement' ordonnance.pk %}" class="btn btn-primary btn-sm">
+            💳 Procéder au paiement
+          </a>
+        {% elif paiement and paiement.statut == 'recu' %}
+          <span class="badge badge-ok">✓ Paiement reçu</span>
+        {% endif %}
+      {% endwith %}
+      <button onclick="window.print()" class="btn btn-ghost btn-sm">
+        🖨️ Imprimer
+      </button>
+    </div>
+  </div>
+
+  <div class="rx-page">
+    <!-- EN-TÊTE MÉDECIN -->
+    <div class="rx-header">
+      <div>
+        <div class="rx-doc-name">Dr. {{ doctor_display_name }}</div>
+        <div class="rx-doc-sub">{{ doctor_specialite }}</div>
+        {% if ordonnance.medecin %}
+        <div
+          class="rx-doc-sub"
+          style="font-size: 0.82rem; color: var(--slate-500); margin-top: 4px"
+        >
+          N° INPE : {{ ordonnance.medecin.id|stringformat:"010d" }}
+        </div>
+        {% endif %}
+        <div
+          class="rx-doc-sub"
+          style="font-size: 0.82rem; color: var(--slate-500)"
+        >
+          {{ doctor_cabinet }}
+        </div>
+        <div
+          class="rx-doc-sub"
+          style="font-size: 0.82rem; color: var(--slate-500)"
+        >
+          Tél : {{ doctor_tel }}
+        </div>
+      </div>
+      <div class="rx-meta">
+        <div class="rx-meta-date">
+          Tunis, le <strong>{{ ordonnance.date_emission|date:"d F Y" }}</strong>
+        </div>
+        <div class="rx-stamp">Ordonnance médicale</div>
+      </div>
+    </div>
+
+    <!-- INFOS PATIENT -->
+    <div class="rx-patient">
+      <div>
+        <div class="rx-label">Patient</div>
+        <div class="rx-value">{{ patient.get_full_name }}</div>
+      </div>
+      <div>
+        <div class="rx-label">Date de naissance</div>
+        <div class="rx-value">
+          {% if patient.date_naissance %}{{ patient.date_naissance|date:"d / m / Y" }}{% else %}—{% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="rx-label">Diagnostic</div>
+        <div class="rx-value">{{ patient.get_type_diabete_display }}</div>
+      </div>
+      <div>
+        <div class="rx-label">N° Dossier</div>
+        <div class="rx-value">
+          DIA-{{ ordonnance.date_emission|date:"Y" }}-{{ ordonnance.id|stringformat:"05d" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉDICAMENTS -->
+    <div class="rx-section">
+      <div class="rx-h2">Prescription médicamenteuse</div>
+      <ul class="rx-list">
+        {% for med in medicaments_lines %}
+        <li>
+          <div class="prose-block">
+            <strong style="font-size: 1rem; color: var(--slate-900); display: block">{{ med }}</strong>
+          </div>
+        </li>
+        {% empty %}
+        <li>
+          <div class="prose-block muted">Aucun médicament renseigné.</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- EXAMENS BIOLOGIQUES -->
+    {% if examens_lines %}
+    <div class="rx-section">
+      <div class="rx-highlight">
+        <div class="rx-label" style="margin-bottom: 0.5rem">
+          Examens biologiques demandés
+        </div>
+        <div class="rx-inline-list">
+          {% for examen in examens_lines %}
+          <span class="rx-chip">{{ examen }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- RECOMMANDATIONS -->
+    {% if reco_lines %}
+    <div class="rx-section">
+      <div class="rx-h2">Conseils</div>
+      {% for reco in reco_lines %}
+      <p class="rx-reco" style="margin: 0 0 0.4rem">{{ reco }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- VALIDITÉ -->
+    {% if ordonnance.date_expiration %}
+    <div class="rx-section">
+      <p class="small muted" style="margin: 0">
+        Ordonnance valable jusqu'au
+        <strong>{{ ordonnance.date_expiration|date:"d/m/Y" }}</strong>
+        {% if ordonnance.is_expiree %}
+        <span class="badge badge-no" style="margin-left: 0.5rem">Expirée</span>
+        {% else %}
+        <span class="badge badge-ok" style="margin-left: 0.5rem">Active</span>
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- SIGNATURE -->
+    <div class="rx-footer">
+      <div class="rx-sign">
+        <div class="rx-sign-line"></div>
+        <div class="small muted">Signature et cachet du médecin</div>
+        <div
+          style="
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            color: var(--slate-700);
+          "
+        >
+          Dr. {{ doctor_display_name }}
+        </div>
+      </div>
+    </div>
+
+    <!-- BAS DE PAGE -->
+    <div
+      style="
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--slate-200);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      "
+    >
+      <p class="small muted" style="margin: 0; font-style: italic">
+        Ordonnance valable 3 mois à compter de la date de délivrance
+      </p>
+      <span class="badge badge-ok">
+        DIA-{{ ordonnance.date_emission|date:"Y" }}-{{ ordonnance.id|stringformat:"05d" }}
+      </span>
+    </div>
+  </div>
+</div>
+{% endblock %}

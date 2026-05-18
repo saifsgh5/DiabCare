@@ -1,0 +1,78 @@
+<div class="doc-shell">
+    <a href="{{ back_url }}" class="doc-back-link">← {{ back_label }}</a>
+
+    <section class="doc-hero doc-hero--compact">
+        <span class="doc-hero-badge">Fiche patient</span>
+        <h1>{{ rdv.patient.get_full_name }}</h1>
+        <p>{{ rdv.patient.email }} · {{ rdv.patient.telephone }} — {{ rdv.patient.get_type_diabete_display }}</p>
+    </section>
+
+    <div class="doc-panel">
+        <h2>Demande de consultation</h2>
+        <p class="prose-block"><strong>Motif :</strong> {{ rdv.get_motif_display }}</p>
+        {% if rdv.description %}
+            <p class="prose-block"><strong>Message du patient :</strong> {{ rdv.description }}</p>
+        {% endif %}
+        {% if rdv.date_confirmee %}
+            <p class="muted small">Rendez-vous confirmé le {{ rdv.date_confirmee|date:"d/m/Y à H:i" }}</p>
+        {% endif %}
+    </div>
+
+    <div class="doc-panel">
+        <h2>Résultats d'analyses</h2>
+        {% if analyses %}
+            {% for a in analyses %}
+                <div class="analyse-block">
+                    <p><strong>Date analyse :</strong> {{ a.date_analyse }}
+                        <span class="muted">— transmis le {{ a.date_soumission|date:"d/m/Y H:i" }}</span></p>
+                    <ul class="analyse-list">
+                        {% if a.glycemie_a_jeun %}<li>Glycémie à jeun : {{ a.glycemie_a_jeun }} g/L</li>{% endif %}
+                        {% if a.glycemie_post_prandiale %}<li>Post-prandial : {{ a.glycemie_post_prandiale }} g/L</li>{% endif %}
+                        {% if a.hba1c %}<li>HbA1c : {{ a.hba1c }} %</li>{% endif %}
+                        {% if a.cholesterol_total %}<li>Chol. total : {{ a.cholesterol_total }} g/L</li>{% endif %}
+                        {% if a.hdl %}<li>HDL : {{ a.hdl }} g/L</li>{% endif %}
+                        {% if a.ldl %}<li>LDL : {{ a.ldl }} g/L</li>{% endif %}
+                        {% if a.triglycerides %}<li>Triglycérides : {{ a.triglycerides }} g/L</li>{% endif %}
+                        {% if a.creatinine %}<li>Créatinine : {{ a.creatinine }} mg/L</li>{% endif %}
+                        {% if a.microalbuminurie %}<li>Microalbuminurie : {{ a.microalbuminurie }}</li>{% endif %}
+                        {% if a.tension_systolique %}<li>TA : {{ a.tension_systolique }}/{{ a.tension_diastolique }} mmHg</li>{% endif %}
+                        {% if a.poids %}<li>Poids : {{ a.poids }} kg</li>{% endif %}
+                    </ul>
+                    {% if a.notes %}<p><strong>Notes patient :</strong> {{ a.notes }}</p>{% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="muted">Le patient n'a pas encore saisi ses analyses.</p>
+        {% endif %}
+    </div>
+
+    <div class="doc-panel doc-panel--rx">
+        <h2>Ordonnance en ligne</h2>
+        {% if existing_ordonnance %}
+            <p><strong>Émise le {{ existing_ordonnance.date_emission|date:"d/m/Y" }}</strong></p>
+            <p class="prose-block"><strong>Analyses et examens à réaliser :</strong><br>{{ existing_ordonnance.contenu|linebreaksbr }}</p>
+            {% if existing_ordonnance.medicaments %}
+                <p class="prose-block"><strong>Médicaments prescrits :</strong><br>{{ existing_ordonnance.medicaments|linebreaksbr }}</p>
+            {% endif %}
+            {% if existing_ordonnance.instructions %}
+                <p class="prose-block"><strong>Conseils :</strong><br>{{ existing_ordonnance.instructions|linebreaksbr }}</p>
+            {% endif %}
+        {% elif ordonnance_form %}
+            <form method="post">
+                {% csrf_token %}
+                {% for field in ordonnance_form %}
+                    <p>
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </p>
+                {% endfor %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary doc-btn-action">Publier l'ordonnance</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="muted">L'ordonnance pourra être rédigée une fois les analyses reçues.</p>
+        {% endif %}
+    </div>
+</div>
